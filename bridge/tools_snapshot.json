@@ -1,0 +1,1355 @@
+{
+  "tools": [
+    {
+      "name": "get_status",
+      "title": "Get status",
+      "description": "SketchUp version, the open model (name, path, units, modified), counts of entities, components, tags, materials and scenes, and the selection. Start here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+        }
+      },
+      "annotations": {
+        "title": "Get status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "query_entities",
+      "title": "Query entities",
+      "description": "Entities of the open context (or the whole model with deep=true): type, name, tag, material, area / length; detail=count first on big models, full adds bounds, volume and attributes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Only this type",
+            "enum": [
+              "all",
+              "face",
+              "edge",
+              "group",
+              "component",
+              "text",
+              "dimension",
+              "guide"
+            ]
+          },
+          "tag": {
+            "type": "string",
+            "description": "Only entities on this tag"
+          },
+          "material": {
+            "type": "string",
+            "description": "Only this material"
+          },
+          "name": {
+            "type": "string",
+            "description": "Only names / definition names containing this text"
+          },
+          "selection": {
+            "type": "boolean",
+            "description": "Only the selection"
+          },
+          "deep": {
+            "type": "boolean",
+            "description": "Also inside groups and components"
+          },
+          "detail": {
+            "type": "string",
+            "description": "count, summary (default) or full",
+            "enum": [
+              "count",
+              "summary",
+              "full"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max rows (default 200)"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Skip this many rows"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Query entities",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_selection",
+      "title": "Get selection",
+      "description": "What the user has selected, with ids for the other tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "summary (default) or full",
+            "enum": [
+              "summary",
+              "full"
+            ]
+          }
+        }
+      },
+      "annotations": {
+        "title": "Get selection",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_entity_info",
+      "title": "Get entity info",
+      "description": "Full detail of entities by id: bounds, volume (solids), attributes, transformation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "annotations": {
+        "title": "Get entity info",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_components",
+      "title": "List components",
+      "description": "Component definitions in the model: name, instances, file it came from.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "used_only": {
+            "type": "boolean",
+            "description": "Only definitions with instances"
+          }
+        }
+      },
+      "annotations": {
+        "title": "List components",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tags",
+      "title": "List tags",
+      "description": "Tags (layers): name, visible, colour, how many entities use them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+        }
+      },
+      "annotations": {
+        "title": "List tags",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_materials",
+      "title": "List materials",
+      "description": "Materials: name, colour, alpha, texture file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+        }
+      },
+      "annotations": {
+        "title": "List materials",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_scenes",
+      "title": "List scenes",
+      "description": "Scenes (pages): name, description, which one is selected.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+        }
+      },
+      "annotations": {
+        "title": "List scenes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "measure",
+      "title": "Measure",
+      "description": "Distance between two points, total area of faces, length of edges, volume of solid groups / components (by ids).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Start point [x, y, z] in mm"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "End point [x, y, z] in mm"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Measure",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "screenshot",
+      "title": "Screenshot",
+      "description": "An image of the current SketchUp view (what the user sees), for you to look at.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer",
+            "description": "Pixels (default 1280)"
+          },
+          "transparent": {
+            "type": "boolean",
+            "description": "Transparent background"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Screenshot",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "zoom",
+      "title": "Zoom",
+      "description": "Zoom the view to entities (ids), or to the whole model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Zoom",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "select_entities",
+      "title": "Select entities",
+      "description": "Replace the user's selection with these entities (ids); empty list clears it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "zoom": {
+            "type": "boolean",
+            "description": "Also zoom to them"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Select entities",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_box",
+      "title": "Create box",
+      "description": "A box as a group: origin corner, width (x), depth (y), height (z) in mm.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Corner [x, y, z] in mm"
+          },
+          "width": {
+            "type": "number",
+            "description": "mm along x"
+          },
+          "depth": {
+            "type": "number",
+            "description": "mm along y"
+          },
+          "height": {
+            "type": "number",
+            "description": "mm along z"
+          },
+          "name": {
+            "type": "string",
+            "description": "Group name"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag (created if missing)"
+          },
+          "material": {
+            "type": "string",
+            "description": "Material name"
+          }
+        },
+        "required": [
+          "width",
+          "depth",
+          "height"
+        ]
+      },
+      "annotations": {
+        "title": "Create box",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_face",
+      "title": "Create face",
+      "description": "A face from 3+ points (mm), optionally pushed / pulled to a solid; group=true (default) keeps it in its own group.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "Outline [[x, y, z], ...] in mm"
+          },
+          "pushpull": {
+            "type": "number",
+            "description": "Extrude by this many mm (+ along the normal)"
+          },
+          "group": {
+            "type": "boolean",
+            "description": "Wrap in a group (default true)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Group name"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag"
+          },
+          "material": {
+            "type": "string",
+            "description": "Material"
+          }
+        },
+        "required": [
+          "points"
+        ]
+      },
+      "annotations": {
+        "title": "Create face",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "draw_edges",
+      "title": "Draw edges",
+      "description": "Edges through the points (a polyline; closed=true joins the last to the first).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "Vertices [[x, y, z], ...] in mm"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Close the loop"
+          }
+        },
+        "required": [
+          "points"
+        ]
+      },
+      "annotations": {
+        "title": "Draw edges",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "push_pull",
+      "title": "Push / pull",
+      "description": "Push or pull a face by a distance in mm (+ along its normal).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Face id"
+          },
+          "distance": {
+            "type": "number",
+            "description": "mm"
+          }
+        },
+        "required": [
+          "id",
+          "distance"
+        ]
+      },
+      "annotations": {
+        "title": "Push / pull",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_group",
+      "title": "Create group",
+      "description": "Group entities (ids) that share one context; or explode=true to explode groups / components.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Group name"
+          },
+          "explode": {
+            "type": "boolean",
+            "description": "Explode instead"
+          },
+          "component": {
+            "type": "string",
+            "description": "Make a component with this definition name instead of a group"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "annotations": {
+        "title": "Create group",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "place_component",
+      "title": "Place component",
+      "description": "Place a component: a definition in the model (definition) or a .skp file (path, loaded first). Position mm, rotation degrees about z, uniform scale.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "definition": {
+            "type": "string",
+            "description": "Definition name in the model"
+          },
+          "path": {
+            "type": "string",
+            "description": "A .skp file to load"
+          },
+          "position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Insertion point [x, y, z] in mm"
+          },
+          "rotation": {
+            "type": "number",
+            "description": "Degrees about z"
+          },
+          "scale": {
+            "type": "number",
+            "description": "Uniform scale (default 1)"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag"
+          },
+          "name": {
+            "type": "string",
+            "description": "Instance name"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Place component",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_text",
+      "title": "Create text",
+      "description": "A text label at a point (leader to the point, offset in mm).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text"
+          },
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Where it points [x, y, z] in mm"
+          },
+          "offset": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Leader vector [x, y, z] in mm"
+          }
+        },
+        "required": [
+          "text",
+          "point"
+        ]
+      },
+      "annotations": {
+        "title": "Create text",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "transform_entities",
+      "title": "Transform entities",
+      "description": "Move (mm), rotate (degrees about z through center, default the entities' center) and / or scale entities (ids).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "move": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Move by [x, y, z] in mm"
+          },
+          "rotate": {
+            "type": "number",
+            "description": "Degrees about z"
+          },
+          "center": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Rotation / scale center [x, y, z] in mm"
+          },
+          "scale": {
+            "type": "number",
+            "description": "Uniform scale"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "annotations": {
+        "title": "Transform entities",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "copy_entities",
+      "title": "Copy entities",
+      "description": "Copy groups / components (ids) count times, each offset by offset mm from the last.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "offset": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Offset per copy [x, y, z] in mm"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Copies (default 1)"
+          }
+        },
+        "required": [
+          "ids",
+          "offset"
+        ]
+      },
+      "annotations": {
+        "title": "Copy entities",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_entities",
+      "title": "Delete entities",
+      "description": "Erase entities (ids). One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "annotations": {
+        "title": "Delete entities",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_properties",
+      "title": "Set properties",
+      "description": "Set name, tag, material, hidden or locked on entities (ids).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name (groups / components)"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag (created if missing)"
+          },
+          "material": {
+            "type": "string",
+            "description": "Material (\"\" removes it)"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Hidden"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Locked"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "annotations": {
+        "title": "Set properties",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_tag",
+      "title": "Create tag",
+      "description": "Add a tag (layer) or change its colour / visibility.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tag name"
+          },
+          "color": {
+            "type": "string",
+            "description": "#RRGGBB"
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "Visible"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "annotations": {
+        "title": "Create tag",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_material",
+      "title": "Create material",
+      "description": "Add a material (or change one): colour #RRGGBB, alpha 0-1, texture image path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name"
+          },
+          "color": {
+            "type": "string",
+            "description": "#RRGGBB"
+          },
+          "alpha": {
+            "type": "number",
+            "description": "0 to 1"
+          },
+          "texture": {
+            "type": "string",
+            "description": "Image file"
+          },
+          "texture_size": {
+            "type": "number",
+            "description": "Texture width in mm"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "annotations": {
+        "title": "Create material",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_attribute",
+      "title": "Set attribute",
+      "description": "Write an attribute (dictionary / key / value) on entities (ids); value null deletes the key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "dictionary": {
+            "type": "string",
+            "description": "Dictionary"
+          },
+          "key": {
+            "type": "string",
+            "description": "Key"
+          },
+          "value": {
+            "description": "Text, number, true/false or null"
+          }
+        },
+        "required": [
+          "ids",
+          "dictionary",
+          "key"
+        ]
+      },
+      "annotations": {
+        "title": "Set attribute",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_scene",
+      "title": "Create scene",
+      "description": "Save the current view as a scene (or update the scene with that name).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Scene name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "annotations": {
+        "title": "Create scene",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "purge_unused",
+      "title": "Purge unused",
+      "description": "Remove unused components, materials, tags and styles. One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "components",
+                "materials",
+                "tags",
+                "styles"
+              ]
+            },
+            "description": "Default: all four"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Purge unused",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "export_model",
+      "title": "Export model",
+      "description": "Export the model (or a 2D image of the view) to a file; the format comes from the extension: skp, dae, obj, stl, fbx, 3ds, dwg, dxf, ifc, kmz, png, jpg, pdf. skp saves a copy and the open model stays as it is.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Output file (full path)"
+          },
+          "selection_only": {
+            "type": "boolean",
+            "description": "Only the selection (3D formats that support it)"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Image width in pixels (png / jpg)"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Replace an existing file (default false)"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "annotations": {
+        "title": "Export model",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "import_file",
+      "title": "Import file",
+      "description": "Import a file into the model (3D: dae, obj, stl, 3ds, dwg, dxf, ifc, skp; images: png, jpg).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File to import"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "annotations": {
+        "title": "Import file",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_model",
+      "title": "Save model",
+      "description": "Save the open model (to its file, or to path: Save As).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Save As this file (.skp)"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Save As over an existing file (default false)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Save model",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "open_model",
+      "title": "Open model",
+      "description": "Open a .skp in SketchUp (it becomes the open model; SketchUp asks the user to save unsaved changes first).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": ".skp file"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "annotations": {
+        "title": "Open model",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "eval_ruby",
+      "title": "Run Ruby",
+      "description": "Run Ruby in SketchUp (the full SketchUp API). Returns the value of the last line and what was printed. One undo step. Prefer the dedicated tools; only for a person-watched client (tier experimental).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Ruby code"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "annotations": {
+        "title": "Run Ruby",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "t3lab_narrate",
+      "title": "Narrate",
+      "description": "Tell the user what you are doing: goal + tasks first, then step=N as you go, done=true at the end. Shown on the T3Lab Agent Cursors bar; changes nothing in the model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "description": "One line"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to 8 short tasks"
+          },
+          "step": {
+            "type": "integer",
+            "description": "Task now in progress (1-based)"
+          },
+          "done": {
+            "type": "boolean",
+            "description": "All done"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Narrate",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "agent_cursors",
+      "title": "Agent Cursors",
+      "description": "The T3Lab Agent Cursors bar: status, on (show it), pause (refuse AI changes). Only the user turns it off or resumes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What to do",
+            "enum": [
+              "status",
+              "on",
+              "pause"
+            ]
+          }
+        }
+      },
+      "annotations": {
+        "title": "Agent Cursors",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "manage_tags",
+      "title": "Rename, recolour or delete tags",
+      "description": "Tags (layers). action=rename (name, new_name), set (name: color #RRGGBB, visible: overwrite), delete (names; their entities go to Untagged, or are erased with delete_entities=true). Untagged cannot be renamed or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What to do",
+            "enum": [
+              "rename",
+              "set",
+              "delete"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Tag"
+          },
+          "new_name": {
+            "type": "string",
+            "description": "rename: new name"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "delete: tags"
+          },
+          "color": {
+            "type": "string",
+            "description": "set: #RRGGBB"
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "set: visible"
+          },
+          "delete_entities": {
+            "type": "boolean",
+            "description": "delete: erase the entities on them too"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "annotations": {
+        "title": "Rename, recolour or delete tags",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "manage_materials",
+      "title": "Rename, replace or delete materials",
+      "description": "Materials. action=rename (name, new_name), replace (name -> with: every face / group / component painted with name gets with), delete (names; what was painted with them goes back to default). create_material creates or overwrites colour, alpha and texture.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What to do",
+            "enum": [
+              "rename",
+              "replace",
+              "delete"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Material"
+          },
+          "new_name": {
+            "type": "string",
+            "description": "rename: new name"
+          },
+          "with": {
+            "type": "string",
+            "description": "replace: the material to use instead"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "delete: materials"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "annotations": {
+        "title": "Rename, replace or delete materials",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "manage_scenes",
+      "title": "Activate, update, rename or delete scenes",
+      "description": "Scenes (pages). action=activate (name: shows it), update (name: overwrite it with the current view), rename (name, new_name), delete (names). create_scene adds one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What to do",
+            "enum": [
+              "activate",
+              "update",
+              "rename",
+              "delete"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Scene"
+          },
+          "new_name": {
+            "type": "string",
+            "description": "rename: new name"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "delete: scenes"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "annotations": {
+        "title": "Activate, update, rename or delete scenes",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "manage_components",
+      "title": "Rename, swap, reload, save or delete components",
+      "description": "Component definitions. action=rename (definition, new_name), replace (ids of instances -> definition: swap them, like change type), make_unique (ids: each instance gets its own definition), reload (definition, path: overwrite its geometry from a .skp), save_as (definition, path, overwrite: write it to a .skp), delete (definition: the definition and every instance of it).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What to do",
+            "enum": [
+              "rename",
+              "replace",
+              "make_unique",
+              "reload",
+              "save_as",
+              "delete"
+            ]
+          },
+          "definition": {
+            "type": "string",
+            "description": "Definition name"
+          },
+          "new_name": {
+            "type": "string",
+            "description": "rename: new name"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "path": {
+            "type": "string",
+            "description": "reload / save_as: .skp file"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "save_as: replace an existing file"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "annotations": {
+        "title": "Rename, swap, reload, save or delete components",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "edit_entities",
+      "title": "Reverse faces, soften edges, set text",
+      "description": "In-place edits. action=reverse_faces (ids of faces, or groups / components: every face inside), soften / unsoften (ids of edges, or groups / components: every edge inside), set_text (items [{id, text}]: overwrite a text label or dimension text).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What to do",
+            "enum": [
+              "reverse_faces",
+              "soften",
+              "unsoften",
+              "set_text"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "set_text: [{id, text}]"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "annotations": {
+        "title": "Reverse faces, soften edges, set text",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

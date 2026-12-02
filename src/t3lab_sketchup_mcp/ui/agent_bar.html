@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!-- The T3Lab Agent Cursors bar for SketchUp: the same order, words and T3Style colours as the bar in T3Lab Revit MCP /
+     CAD MCP. Ruby pushes the whole state with render(view); buttons call sketchup.action(name, value).
+     RECENT keeps every step (feed_shown rows show, the rest scroll) and FILES every file the agents worked in. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg:#FFFFFF; --card:#F3F4F6; --line:#E5E7EB; --text:#111827; --text2:#374151; --muted:#6B7280; --faint:#9CA3AF;
+          --accent:#EA680C; --ok:#16A34A; --bad:#DC2626; --warn:#B45309; --track:#D1D5DB; --row:38px; --frow:34px; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font:12px "Segoe UI", system-ui, sans-serif; overflow:hidden; }
+  .bar { display:flex; flex-direction:column; height:100vh; }
+  .head { display:flex; align-items:center; gap:8px; padding:10px 12px 6px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); flex:none; }
+  .title { font-weight:600; }
+  .summary { margin-left:auto; color:var(--muted); font-size:11px; }
+  .body { flex:1; overflow-y:auto; padding:0 12px; }
+  .card { background:var(--card); border-radius:6px; padding:8px; margin-bottom:6px; }
+  .row1 { display:flex; align-items:center; gap:6px; }
+  .name { font-weight:600; }
+  .status { color:var(--muted); font-size:11px; margin-left:auto; }
+  .counts { color:var(--muted); font-size:11px; margin:2px 0 0 18px; }
+  .goal { margin:4px 0 0 18px; color:var(--text); }
+  .tasks { margin:4px 0 0 18px; }
+  .task { color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .task.done { color:var(--muted); } .task.now { color:var(--text); font-weight:600; }
+  .progress { height:4px; border-radius:2px; background:var(--track); margin:4px 0 0 18px; overflow:hidden; }
+  .progress > div { height:100%; border-radius:2px; }
+  .band { margin:6px 0 0 0; padding:4px 6px; border-left:4px solid; border-radius:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .note { color:var(--warn); font-size:11px; margin:0 0 6px; }
+  .rule { height:1px; background:var(--line); margin:6px 0; }
+  .sect { display:flex; color:var(--muted); font-size:10px; letter-spacing:.04em; margin:2px 0; }
+  .sect span:last-child { margin-left:auto; letter-spacing:0; }
+  .scroll { overflow-y:auto; overflow-x:hidden; }
+  .scroll::-webkit-scrollbar { width:5px; } .scroll::-webkit-scrollbar-thumb { background:var(--track); border-radius:3px; }
+  .step { display:flex; height:var(--row); padding:1px 0 3px; }
+  .stripe { width:3px; margin:1px 6px 1px 0; flex:none; border-radius:1px; }
+  .lines { flex:1; min-width:0; }
+  .top { display:flex; gap:6px; }
+  .cap { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .who { color:var(--muted); font-size:11px; white-space:nowrap; }
+  .detail { margin-left:14px; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .file { display:flex; align-items:center; gap:6px; height:var(--frow); }
+  .fname { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fmeta { color:var(--muted); font-size:11px; white-space:nowrap; }
+  .tag { font-size:10px; padding:0 4px; border-radius:2px; border:1px solid var(--line); color:var(--muted); }
+  .chip { width:8px; height:8px; border-radius:50%; display:inline-block; margin-left:2px; }
+  .empty { color:var(--muted); padding:2px 0 6px; }
+  .foot { padding:6px 12px 8px; border-top:1px solid var(--line); }
+  .opts { display:flex; gap:12px; margin-bottom:6px; }
+  .opts label { display:flex; align-items:center; gap:4px; }
+  .buttons { display:flex; flex-wrap:wrap; gap:4px; }
+  button { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:4px; padding:2px 8px 3px; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.on { background:#B4530933; border-color:var(--warn); }
+  .copy { color:var(--faint); font-size:10px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="head"><div class="dot"></div><div class="title">T3Lab Agent Cursors</div><div class="summary" id="summary"></div></div>
+  <div class="body">
+    <div id="agents"></div>
+    <div class="note" id="paused" style="display:none">Paused: AI changes are refused until you press Resume. Read-only tools still run.</div>
+    <div class="rule"></div>
+    <div class="sect"><span>RECENT</span><span id="feedCount"></span></div>
+    <div class="scroll" id="feed"></div>
+    <div class="rule"></div>
+    <div class="sect"><span>FILES</span><span id="fileCount"></span></div>
+    <div class="scroll" id="files"></div>
+  </div>
+  <div class="foot">
+    <div class="opts">
+      <label title="Draw a box in the agent's colour round what it creates and changes (SketchUp 2023+)"><input type="checkbox" id="onModel"> Show on model</label>
+      <label title="Zoom SketchUp to what the AI changes"><input type="checkbox" id="follow"> Follow</label>
+    </div>
+    <div class="buttons">
+      <button id="pause" title="Pause AI changes: tools that change the model or write files are refused until you press Resume">Pause</button>
+      <button id="select" title="Select every entity the AI created or changed here, and zoom to them">Select changes</button>
+      <button id="replay" title="Show the AI's last changes again, one by one">Replay</button>
+      <button id="clear" title="Forget the list, the goals and the changed items">Clear</button>
+    </div>
+    <div class="copy">© Copyright by T3Lab</div>
+  </div>
+</div>
+<script>
+  var ACTIONS = { create:'#16A34A', modify:'#2563EB', 'delete':'#DC2626', view:'#7C3AED', file:'#0891B2', code:'#D97706', read:'#64748B' };
+  var MARK = { ok:'✓', refused:'⏸', busy:'–', failed:'✕', running:'…' };
+  var view = null, feedTop = null;
+
+  function act(name, value) { if (window.sketchup) sketchup.action(name, value === undefined ? '' : String(value)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function markColor(st) { return st === 'ok' ? css('--ok') : st === 'refused' || st === 'busy' ? css('--warn') : st === 'failed' ? css('--bad') : css('--muted'); }
+  function pointer(c) { return '<svg width="11" height="15" viewBox="0 0 11 15"><path d="M0,0 L0,13 L3.6,9.6 L6.2,14.5 L8.2,13.6 L5.8,8.8 L10.5,8.8 Z" fill="' + c + '" stroke="#fff"/></svg>'; }
+  function wash(hex) { return hex + '28'; }
+  function stepKey(s) { return s ? s.agent + '|' + s.caption + '|' + s.seconds : null; }
+
+  function agentCard(a) {
+    var h = '<div class="card"><div class="row1">' + pointer(a.color) + '<span class="name">' + esc(a.name) + '</span><span class="status">' + esc(a.status) + '</span></div>';
+    h += '<div class="counts">' + a.calls + ' calls · ' + a.changes + ' changes' + (a.last ? ' · ' + esc(a.last) : '') + '</div>';
+    if (a.goal) h += '<div class="goal">' + esc(a.goal) + '</div>';
+    if (a.tasks && a.tasks.length) {
+      var n = a.tasks.length, done = a.plan_done ? n : Math.max(0, a.step - 1);
+      h += '<div class="progress"><div style="width:' + Math.round(100 * done / n) + '%;background:' + a.color + '"></div></div><div class="tasks">';
+      a.tasks.forEach(function (t, i) {
+        var isDone = a.plan_done || i < a.step - 1, isNow = !a.plan_done && i === a.step - 1;
+        h += '<div class="task' + (isDone ? ' done' : isNow ? ' now' : '') + '">' + (isDone ? '✓' : isNow ? '▸' : '○') + ' ' + esc(t) + '</div>';
+      });
+      h += '</div>';
+    }
+    if (a.now) {
+      var c = ACTIONS[a.now_action] || ACTIONS.read;
+      h += '<div class="band" style="background:' + wash(c) + ';border-color:' + c + '">' + esc(a.now) + ' · ' + a.now_s.toFixed(0) + ' s</div>';
+    }
+    return h + '</div>';
+  }
+
+  function stepRow(s) {
+    var detail = s.state === 'ok' ? (s.changed > 0 ? s.changed + ' changed · ' : '') + s.seconds.toFixed(1) + ' s' + (s.file ? ' · ' + s.file : '') : (s.error || '');
+    return '<div class="step" title="' + esc(s.error || s.caption) + '"><div class="stripe" style="background:' + (ACTIONS[s.action] || ACTIONS.read) + '"></div>' +
+      '<div class="lines"><div class="top"><span class="cap"><span style="color:' + markColor(s.state) + '">' + (MARK[s.state] || '…') + '</span>  ' + esc(s.caption) + '</span>' +
+      '<span class="who"><span class="chip" style="background:' + s.color + '"></span> ' + esc(s.agent) + ' · ' + esc(s.ago) + '</span></div>' +
+      '<div class="detail" style="color:' + (s.state === 'ok' ? css('--muted') : markColor(s.state)) + '">' + esc(detail) + '</div></div></div>';
+  }
+
+  function fileRow(f) {
+    var chips = f.agents.map(function (a) { return '<span class="chip" title="' + esc(a.name) + '" style="background:' + a.color + '"></span>'; }).join('');
+    return '<div class="file" title="' + esc(f.path) + '"><span class="fname">' + esc(f.name) + '</span>' +
+      (f.background ? '<span class="tag" title="Used outside the model open in this window">background</span>' : '') +
+      '<span class="fmeta">' + f.calls + ' calls · ' + esc(f.ago) + '</span>' + chips + '</div>';
+  }
+
+  // Fill a scroller, keep where the person scrolled to; a new row on top moves the offset so the same rows stay in view.
+  function fill(box, html, shownRows, rowVar, shifted) {
+    var keep = box.scrollTop, rowH = parseFloat(css(rowVar));
+    box.innerHTML = html;
+    box.style.maxHeight = (shownRows * rowH) + 'px';
+    if (keep > 0) box.scrollTop = keep + shifted * rowH;
+  }
+
+  function render(v) {
+    view = v;
+    var working = v.agents.some(function (a) { return a.state === 'working'; }), waiting = v.agents.some(function (a) { return a.state === 'queued'; });
+    var thinking = v.agents.some(function (a) { return a.state === 'thinking'; });
+    var overall = v.paused ? 'Paused' : working ? 'Working' : waiting ? 'Waiting' : thinking ? 'Thinking' : 'Idle';
+    document.getElementById('summary').textContent = v.agents.length ? (v.agents.length === 1 ? '1 agent' : v.agents.length + ' agents') + ' · ' + overall : '';
+    document.getElementById('agents').innerHTML = v.agents.length
+      ? v.agents.slice(0, v.agent_rows).map(agentCard).join('')
+      : '<div class="name">Waiting for an AI app</div><div class="empty">When Claude, ChatGPT, Cursor or another AI app works in ' + esc(v.host) + ' through T3Lab MCP, each step shows here.</div>';
+    document.getElementById('paused').style.display = v.paused ? '' : 'none';
+
+    var shift = 0;
+    if (feedTop) { for (var i = 0; i < v.feed.length; i++) { if (stepKey(v.feed[i]) === feedTop) { shift = i; break; } } }
+    feedTop = stepKey(v.feed[0]);
+    document.getElementById('feedCount').textContent = v.feed.length > v.feed_shown ? v.feed.length + ' steps · scroll for more' : '';
+    fill(document.getElementById('feed'), v.feed.length ? v.feed.map(stepRow).join('') : '<div class="empty">Nothing yet.</div>', v.feed_shown, '--row', shift);
+    document.getElementById('fileCount').textContent = v.files.length > v.files_shown ? v.files.length + ' files · scroll for more' : '';
+    fill(document.getElementById('files'), v.files.length ? v.files.map(fileRow).join('') : '<div class="empty">No file yet.</div>', v.files_shown, '--frow', 0);
+
+    document.getElementById('onModel').checked = v.show_on_model;
+    document.getElementById('onModel').disabled = !v.overlay;
+    document.getElementById('follow').checked = v.follow;
+    document.getElementById('follow').disabled = !v.show_on_model;
+    var pause = document.getElementById('pause');
+    pause.textContent = v.paused ? 'Resume' : 'Pause';
+    pause.className = v.paused ? 'on' : '';
+    var sel = document.getElementById('select');
+    sel.textContent = v.touched > 0 ? 'Select changes (' + v.touched + ')' : 'Select changes';
+    sel.disabled = v.touched === 0;
+  }
+
+  document.getElementById('onModel').onclick = function () { act('show_on_model', this.checked); };
+  document.getElementById('follow').onclick = function () { act('follow', this.checked); };
+  document.getElementById('pause').onclick = function () { act('pause', view && !view.paused); };
+  document.getElementById('select').onclick = function () { act('select'); };
+  document.getElementById('replay').onclick = function () { act('replay'); };
+  document.getElementById('clear').onclick = function () { act('clear'); };
+  window.onload = function () { act('ready'); };
+</script>
+</body>
+</html>
