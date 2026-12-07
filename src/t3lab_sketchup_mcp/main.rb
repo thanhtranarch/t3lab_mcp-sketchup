@@ -76,6 +76,34 @@ module T3Lab
       s.running? ? "T3Lab MCP #{VERSION}: listening on 127.0.0.1:#{s.port}, #{s.calls} calls, Agent Cursors #{AgentCursors.enabled ? 'on' : 'off'}." : "T3Lab MCP #{VERSION}: stopped."
     end
 
+    # Extensions > T3Lab MCP > MCP Settings: %APPDATA%/T3LabSketchUp/t3lab_mcp_settings.py (the window shared by every
+    # T3Lab MCP: connect AI apps, what they may do) with the Python install.ps1 used (python.txt), else one on PATH.
+    def self.open_settings
+      dir = File.join(ENV['APPDATA'] || Dir.home, 'T3LabSketchUp')
+      script = File.join(dir, 't3lab_mcp_settings.py')
+      return UI.messagebox("MCP Settings is missing: #{script}\nRun scripts/install.ps1 again.") unless File.exist?(script)
+
+      python = settings_python(dir)
+      return UI.messagebox('No Python 3 found. Run scripts/install.ps1 again: it records the one it uses.') unless python
+
+      Process.detach(Process.spawn(python, '-I', script, '--host=SketchUp'))
+    rescue StandardError => e
+      Log.error("settings: #{e.message}")
+      UI.messagebox("Could not open MCP Settings: #{e.message}")
+    end
+
+    def self.settings_python(dir)
+      recorded = File.join(dir, 'python.txt')
+      exe = File.exist?(recorded) ? File.read(recorded, mode: 'r:bom|utf-8').strip : nil
+      exe = nil unless exe && File.exist?(exe)
+      exe ||= ENV.fetch('PATH', '').split(File::PATH_SEPARATOR).reject { |d| d.include?('WindowsApps') }
+                 .map { |d| File.join(d.delete('"'), 'python.exe') }.find { |p| File.exist?(p) }
+      return nil unless exe
+
+      windowed = File.join(File.dirname(exe), 'pythonw.exe')   # no console window behind it
+      File.exist?(windowed) ? windowed : exe
+    end
+
     def self.icon(name)
       File.join(__dir__, 'icons', "#{name}.svg")
     end
@@ -90,6 +118,7 @@ module T3Lab
       menu = UI.menu('Extensions').add_submenu('T3Lab MCP')
       menu.add_item('Agent Cursors') { AgentCursors.toggle }
       menu.add_item('Status') { UI.messagebox(status_text) }
+      menu.add_item('MCP Settings') { open_settings }
       menu.add_item('Start server') { @asked = true; start }
       menu.add_item('Stop server') { server.stop }
 

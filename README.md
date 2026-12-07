@@ -59,6 +59,21 @@ Bật bằng nút **Agent Cursors** trên toolbar `T3Lab MCP` (hoặc Extensions
 mọi T3Lab MCP** (Revit, AutoCAD, SketchUp, Archicad) trên máy, lọc theo app. Nguồn: `%APPDATA%\T3Lab*\activity.jsonl`
 (tên tool, tên file, thời gian — không bao giờ ghi giá trị tham số). Thiết kế chung: `docs/agent-cursors-ui.md`.
 
+## MCP Settings
+
+Một cửa sổ nhỏ, bản gọn của MCP Control trong T3Lab Lite, giống hệt nhau ở 5 T3Lab MCP (`bridge/t3lab_mcp_settings.py`).
+Mở bằng menu **Extensions › T3Lab MCP › MCP Settings**, nút **Settings** trên T3Lab Agent Bar, hoặc `python -I "%APPDATA%\T3LabSketchUp\bridge.py" settings`.
+
+| Tab | Việc |
+|---|---|
+| **Connect** | *Connect all AI apps* · *Check* · *Remove* (chạy `bridge.py connect`, kết quả hiện ngay trong cửa sổ) · đoạn JSON `mcpServers` + *Copy* cho AI app khác |
+| **Settings** | AI được làm gì: *Read only* / *Change* / *Everything* (= `--tier` read · trusted · experimental) · tool bị chặn (`--deny`) · thời gian chờ lượt tối đa (`--queue-wait`) · audit log |
+
+Lưu ở `%APPDATA%\T3LabSketchUp\settings.json`, áp cho **mọi** AI app dùng SketchUp từ lệnh gọi kế tiếp (không cần restart AI app).
+Cờ `--tier` / `--deny` hoặc biến `T3LABSKETCHUP_*` trong config của một AI app vẫn thắng cho app đó. Không có tool MCP nào đổi
+được cài đặt này: chỉ người dùng (cửa sổ hoặc `bridge.py settings set tier=read deny=a,b queue_wait_s=60 audit=off`).
+Python nhúng (embeddable) không có tkinter: khi đó cửa sổ mở `settings.json` trong Notepad.
+
 ## Chạy cùng các T3Lab MCP khác
 
 Server `t3lab-sketchup-mcp`, cổng 48920–48928, `%APPDATA%\T3LabSketchUp`, biến môi trường `T3LABSKETCHUP_*`.
@@ -71,6 +86,7 @@ ruby tests/test_conductor.rb
 ruby scripts/gen_tools_snapshot.rb --check
 python -I tests/smoke_bridge.py
 python -I tests/test_register.py
+python -I tests/test_settings.py
 ```
 
 ## Lịch sử
