@@ -3,7 +3,7 @@
     python -I t3lab_agent_bar.py            (or: python -I bridge.py bar)
     python -I t3lab_agent_bar.py --dump     print what the bar would show, as JSON (tests, AI agents)
 
-Same file in T3Lab Revit / CAD / SketchUp / ArchiCAD MCP (docs/agent-cursors-ui.md). Each bridge writes a start and an
+Same file in T3Lab Revit / CAD / SketchUp / ArchiCAD / Tekla MCP (docs/agent-cursors-ui.md). Each bridge writes a start and an
 end line per tool call to %APPDATA%/<data folder>/activity.jsonl (tool, file name, timing; never argument values); this
 bar reads them all:
     NOW      calls running right now, per app and agent, with their seconds
@@ -11,7 +11,7 @@ bar reads them all:
     FILES    every file the agents worked in (FILES_MAX): the open model / drawing, files opened in the background,
              exports and imports; "background" when the user does not see it in a window
 The in-app bars (Revit HUD, AutoCAD palette, SketchUp dialog) show the same rows with the same words and colours
-(T3Style); this one adds the apps with no bar of their own (Archicad) and the view across apps.
+(T3Style); this one adds the apps with no bar of their own (Archicad, Tekla) and the view across apps.
 Standard library only (tkinter), Python 3.8+.
 """
 
@@ -20,7 +20,9 @@ import os
 import sys
 import time
 
-HOSTS = (("Revit", "T3LabRevit"), ("AutoCAD", "T3LabCAD"), ("SketchUp", "T3LabSketchUp"), ("Archicad", "T3LabArchicad"))
+HOSTS = (("Revit", "T3LabRevit"), ("AutoCAD", "T3LabCAD"), ("SketchUp", "T3LabSketchUp"), ("Archicad", "T3LabArchicad"),
+         ("Tekla", "T3LabTekla"))
+NO_BAR = ("Archicad", "Tekla")   # no bar inside the app: Pause / Resume live here, as a file the bridge or agent reads
 APPDATA = os.environ.get("APPDATA") or os.path.expanduser("~")
 HISTORY_MAX = 500          # steps kept; older ones drop
 FILES_MAX = 60             # files kept, newest first
@@ -38,7 +40,7 @@ DARK = dict(bg="#1E2430", card="#273042", line="#334155", text="#F8FAFC", text2=
 ACTIONS = {"create": "#16A34A", "modify": "#2563EB", "delete": "#DC2626", "view": "#7C3AED", "file": "#0891B2", "code": "#D97706",
            "read": "#64748B"}
 SPARE = ("#E11D48", "#0EA5E9", "#22C55E", "#F59E0B", "#8B5CF6", "#14B8A6")
-HOST_COLORS = {"Revit": "#2563EB", "AutoCAD": "#DC2626", "SketchUp": "#D97706", "Archicad": "#0891B2"}
+HOST_COLORS = {"Revit": "#2563EB", "AutoCAD": "#DC2626", "SketchUp": "#D97706", "Archicad": "#0891B2", "Tekla": "#4F46E5"}
 
 
 def stable_hash(s):
@@ -286,10 +288,11 @@ def run():
         state["dark"] = not state["dark"]
         render(force=True)
 
-    pause_file = os.path.join(APPDATA, "T3LabArchicad", "paused")
+    pause_files = {h: os.path.join(APPDATA, folder, "paused") for h, folder in HOSTS if h in NO_BAR}
 
-    def toggle_pause():
-        # Archicad has no bar of its own: its bridges refuse changes (paused_by_user) while this file exists
+    def toggle_pause(host):
+        # an app with no bar of its own refuses AI changes (paused_by_user) while its file exists
+        pause_file = pause_files[host]
         try:
             if os.path.exists(pause_file):
                 os.remove(pause_file)
@@ -302,7 +305,7 @@ def run():
 
     button("Clear", clear)
     dark_btn = button("Dark", toggle_dark)
-    pause_btn = button("Pause Archicad", toggle_pause)
+    pause_btns = {h: button("Pause " + h, lambda h=h: toggle_pause(h)) for h in NO_BAR}
 
     def open_folder(path):
         folder = os.path.dirname(path) if os.path.splitext(path)[1] else path
@@ -388,13 +391,14 @@ def run():
         for b in buttons:
             b.configure(bg=p["card"], fg=p["text"], activebackground=p["line"], highlightbackground=p["line"])
         dark_btn.configure(text="Light" if state["dark"] else "Dark")
-        paused = os.path.exists(pause_file)
-        pause_btn.configure(text="Resume Archicad" if paused else "Pause Archicad", bg=p["warn"] if paused else p["card"],
-                            fg="#FFFFFF" if paused else p["text"])
-        if "Archicad" in v["hosts"] or paused:
-            pause_btn.pack(side="right", padx=(4, 0))
-        else:
-            pause_btn.pack_forget()
+        for host, pause_btn in pause_btns.items():
+            paused = os.path.exists(pause_files[host])
+            pause_btn.configure(text=("Resume " if paused else "Pause ") + host, bg=p["warn"] if paused else p["card"],
+                                fg="#FFFFFF" if paused else p["text"])
+            if host in v["hosts"] or paused:
+                pause_btn.pack(side="right", padx=(4, 0))
+            else:
+                pause_btn.pack_forget()
         working = bool(v["running"])
         summary.configure(text="{} · {}".format("{} agent{}".format(len(v["agents"]), "" if len(v["agents"]) == 1 else "s"),
                                                  "Working" if working else "Idle") if v["agents"] else "")
@@ -411,7 +415,7 @@ def run():
         now_cnt.configure(text=str(len(v["running"])) if v["running"] else "")
         if not v["running"]:
             label(now_box, "Nothing running." if v["recent"] else
-                  "When Claude, ChatGPT, Cursor or another AI app works in Revit, AutoCAD, SketchUp or Archicad through "
+                  "When Claude, ChatGPT, Cursor or another AI app works in Revit, AutoCAD, SketchUp, Archicad or Tekla through "
                   "T3Lab MCP, each step shows here.", p["muted"], f_small, wraplength=340, justify="left").pack(fill="x")
         for r in v["running"][:6]:
             band = tk.Frame(now_box, bg=p["card"])

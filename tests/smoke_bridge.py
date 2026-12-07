@@ -79,7 +79,7 @@ def main():
 
     c = Client(env)
     r = c.init()
-    check("initialize: server name and version 3.0.0", r["result"]["serverInfo"] == {"name": "t3lab-sketchup-mcp", "title": "T3Lab SketchUp", "version": "3.0.0"},
+    check("initialize: server name and version 1.0.0", r["result"]["serverInfo"] == {"name": "t3lab-sketchup-mcp", "title": "T3Lab SketchUp", "version": "1.0.0"},
           r["result"]["serverInfo"])
     tools = c.request("tools/list")["result"]["tools"]
     check("down: tools/list from the snapshot", any(t["name"] == "create_box" for t in tools), [t["name"] for t in tools][:5])

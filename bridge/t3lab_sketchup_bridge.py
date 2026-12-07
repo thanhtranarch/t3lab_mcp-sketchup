@@ -55,7 +55,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-BRIDGE_VERSION = "3.0.0"      # = t3lab-revit-api core/bridge.py: one version for every T3Lab MCP
+BRIDGE_VERSION = "1.0.0"      # one version for every T3Lab MCP (Revit, CAD, SketchUp, Archicad, Tekla)
 HOST = "SketchUp"              # the app name on the T3Lab Agent Bar
 SERVER_NAME = "t3lab-sketchup-mcp"
 
@@ -406,7 +406,7 @@ def audit(name, result, seconds, port):
 
 
 # --------------------------------------------------------------------------- activity (T3Lab Agent Bar)
-# Same block in the bridges of T3Lab Revit / CAD / SketchUp / ArchiCAD MCP (docs/agent-cursors-ui.md): a start and an
+# Same block in the bridges of T3Lab Revit / CAD / SketchUp / ArchiCAD / Tekla MCP (docs/agent-cursors-ui.md): a start and an
 # end line per tool call in <DATA_DIR>/activity.jsonl, read by bridge/t3lab_agent_bar.py, the bar that scrolls through
 # every action and every file of every T3Lab MCP on this PC. Tool name, file name and timing only, never argument values.
 

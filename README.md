@@ -77,4 +77,4 @@ python -I tests/test_register.py
 
 | Version | Nội dung |
 |---|---|
-| 3.0.0 | Bản đầu: extension Ruby 40 tool, bridge stdio, Agent Cursors (RECENT + FILES cuộn được), T3Lab Agent Bar. Version theo t3lab-revit-api MCP (bridge 3.0.0). |
+| 1.0.0 | Bản đầu: extension Ruby 40 tool, bridge stdio, Agent Cursors (RECENT + FILES cuộn được), T3Lab Agent Bar. Version chung 1.0.0 cho mọi T3Lab MCP (Revit, CAD, SketchUp, Archicad, Tekla). |

@@ -53,7 +53,7 @@ end
 
 require 'tmpdir'
 require 'json'
-module T3Lab; module SketchUpMCP; VERSION = '3.0.0'; end; end
+module T3Lab; module SketchUpMCP; VERSION = '1.0.0'; end; end
 require 't3style'
 require 'registry'
 require 'conductor'
