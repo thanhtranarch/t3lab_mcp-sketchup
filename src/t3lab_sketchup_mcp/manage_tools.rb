@@ -6,7 +6,7 @@ module T3Lab
       R.add('manage_tags', 'Rename, recolour or delete tags',
             'Tags (layers). action=rename (name, new_name), set (name: color #RRGGBB, visible: overwrite), delete (names; ' \
             'their entities go to Untagged, or are erased with delete_entities=true). Untagged cannot be renamed or deleted.',
-            kind: :write,
+            kind: :write, preview: true,
             props: { 'action' => R.str('What to do', enum: %w[rename set delete]), 'name' => R.str('Tag'), 'new_name' => R.str('rename: new name'),
                      'names' => { 'type' => 'array', 'items' => { 'type' => 'string' }, 'description' => 'delete: tags' },
                      'color' => R.str('set: #RRGGBB'), 'visible' => R.bool('set: visible'),
@@ -51,7 +51,7 @@ module T3Lab
             'Materials. action=rename (name, new_name), replace (name -> with: every face / group / component painted with ' \
             'name gets with), delete (names; what was painted with them goes back to default). create_material creates or ' \
             'overwrites colour, alpha and texture.',
-            kind: :write,
+            kind: :write, preview: true,
             props: { 'action' => R.str('What to do', enum: %w[rename replace delete]), 'name' => R.str('Material'),
                      'new_name' => R.str('rename: new name'), 'with' => R.str('replace: the material to use instead'),
                      'names' => { 'type' => 'array', 'items' => { 'type' => 'string' }, 'description' => 'delete: materials' } },
@@ -195,7 +195,7 @@ module T3Lab
             'In-place edits. action=reverse_faces (ids of faces, or groups / components: every face inside), soften / ' \
             'unsoften (ids of edges, or groups / components: every edge inside), set_text (items [{id, text}]: overwrite a ' \
             'text label or dimension text).',
-            kind: :write,
+            kind: :write, preview: true,
             props: { 'action' => R.str('What to do', enum: %w[reverse_faces soften unsoften set_text]), 'ids' => R.ids,
                      'items' => { 'type' => 'array', 'items' => { 'type' => 'object' }, 'description' => 'set_text: [{id, text}]' } },
             required: ['action']) do |args, ctx|

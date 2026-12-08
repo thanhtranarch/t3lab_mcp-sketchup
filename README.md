@@ -97,6 +97,7 @@ The extension adds the **Extensions › T3Lab MCP** menu and a **T3Lab MCP** too
 | Extension (Ruby) | `src/t3lab_sketchup_mcp.rb`, `src/t3lab_sketchup_mcp/` | TCP 127.0.0.1:48920–48928, one JSON object per line (the same wire as the Revit / CAD MCPs). SketchUp runs Ruby on one thread and starves Ruby threads while idle, so there are none: a 50 ms `UI.start_timer` pumps non-blocking sockets. |
 | Fair queue | `conductor.rb` | The rules of `Conductor.cs`: lane person before task / auto, round robin per agent, past `queue_wait_s` → `sketchup_busy` (`nothing_ran`). The deadline counts from the bridge's `sent_at` (SketchUp reads a request only after the running tool ends). |
 | Tools | `tools.rb`, `manage_tools.rb`, `registry.rb` | A new tool: `Registry.add(...)`, then `ruby scripts/gen_tools_snapshot.rb`. |
+| Review before apply | `preview.rb`, `wire_auth.rb` | `dry_run: true` runs the tool in one operation, then `abort_operation` (nothing stays in the model or in Undo), and answers with the list of changes plus a `preview_token`. Calling again with `preview_token` applies exactly that change, once, as one Undo step. Wire protocol 1: token in `%APPDATA%\T3LabSketchUp\auth_token`. Details: `docs/review-before-apply.md`. |
 | Agent Cursors | `agent_cursors.rb`, `agent_bar.rb`, `ui/agent_bar.html`, `t3style.rb` | Colours, words and states as `T3Style.cs`. |
 | Bridge (MCP stdio) | `bridge/t3lab_sketchup_bridge.py` | The same bridge skeleton as the CAD / Revit MCPs. |
 
@@ -228,6 +229,7 @@ Tests (no SketchUp needed: the server runs against a fake SketchUp API, `tests/f
 
 ```bash
 ruby tests/test_conductor.rb
+ruby tests/test_preview.rb
 ruby scripts/gen_tools_snapshot.rb --check
 python -I tests/smoke_bridge.py
 python -I tests/test_register.py
