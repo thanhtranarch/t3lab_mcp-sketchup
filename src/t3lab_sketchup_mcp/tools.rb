@@ -312,7 +312,7 @@ module T3Lab
       # ---------------------------------------------------------------- create
 
       R.add('create_box', 'Create box', 'A box as a group: origin corner, width (x), depth (y), height (z) in mm.',
-            kind: :write, action: 'create',
+            kind: :write, preview: true, action: 'create',
             props: { 'origin' => R.point('Corner'), 'width' => R.num('mm along x'), 'depth' => R.num('mm along y'),
                      'height' => R.num('mm along z'), 'name' => R.str('Group name'), 'tag' => R.str('Tag (created if missing)'),
                      'material' => R.str('Material name') },
@@ -334,7 +334,7 @@ module T3Lab
 
       R.add('create_face', 'Create face',
             'A face from 3+ points (mm), optionally pushed / pulled to a solid; group=true (default) keeps it in its own group.',
-            kind: :write, action: 'create',
+            kind: :write, preview: true, action: 'create',
             props: { 'points' => R.points('Outline'), 'pushpull' => R.num('Extrude by this many mm (+ along the normal)'),
                      'group' => R.bool('Wrap in a group (default true)'), 'name' => R.str('Group name'),
                      'tag' => R.str('Tag'), 'material' => R.str('Material') },
@@ -356,7 +356,7 @@ module T3Lab
       end
 
       R.add('draw_edges', 'Draw edges', 'Edges through the points (a polyline; closed=true joins the last to the first).',
-            kind: :write, action: 'create',
+            kind: :write, preview: true, action: 'create',
             props: { 'points' => R.points('Vertices'), 'closed' => R.bool('Close the loop') }, required: ['points']) do |args, ctx|
         m = model!
         pts = Array(args['points']).map { |p| pt(p) }
@@ -369,7 +369,7 @@ module T3Lab
       end
 
       R.add('push_pull', 'Push / pull', 'Push or pull a face by a distance in mm (+ along its normal).',
-            kind: :write, props: { 'id' => R.int('Face id'), 'distance' => R.num('mm') }, required: %w[id distance]) do |args, ctx|
+            kind: :write, preview: true, props: { 'id' => R.int('Face id'), 'distance' => R.num('mm') }, required: %w[id distance]) do |args, ctx|
         m = model!
         face = find_all!(m, [args['id']]).first
         raise ToolError, "#{args['id']} is a #{type_of(face)}, not a face." unless face.is_a?(Sketchup::Face)
@@ -381,7 +381,7 @@ module T3Lab
       end
 
       R.add('create_group', 'Create group', 'Group entities (ids) that share one context; or explode=true to explode groups / components.',
-            kind: :write, props: { 'ids' => R.ids, 'name' => R.str('Group name'), 'explode' => R.bool('Explode instead'),
+            kind: :write, preview: true, props: { 'ids' => R.ids, 'name' => R.str('Group name'), 'explode' => R.bool('Explode instead'),
                                    'component' => R.str('Make a component with this definition name instead of a group') },
             required: ['ids']) do |args, ctx|
         m = model!
@@ -405,7 +405,7 @@ module T3Lab
       R.add('place_component', 'Place component',
             'Place a component: a definition in the model (definition) or a .skp file (path, loaded first). ' \
             'Position mm, rotation degrees about z, uniform scale.',
-            kind: :write, action: 'create',
+            kind: :write, preview: true, action: 'create',
             props: { 'definition' => R.str('Definition name in the model'), 'path' => R.str('A .skp file to load'),
                      'position' => R.point('Insertion point'), 'rotation' => R.num('Degrees about z'),
                      'scale' => R.num('Uniform scale (default 1)'), 'tag' => R.str('Tag'), 'name' => R.str('Instance name') }) do |args, ctx|
@@ -430,7 +430,7 @@ module T3Lab
         summary(inst, 'full')
       end
 
-      R.add('create_text', 'Create text', 'A text label at a point (leader to the point, offset in mm).', kind: :write, action: 'create',
+      R.add('create_text', 'Create text', 'A text label at a point (leader to the point, offset in mm).', kind: :write, preview: true, action: 'create',
             props: { 'text' => R.str('Text'), 'point' => R.point('Where it points'), 'offset' => R.point('Leader vector') },
             required: %w[text point]) do |args, ctx|
         m = model!
@@ -443,7 +443,7 @@ module T3Lab
 
       R.add('transform_entities', 'Transform entities',
             'Move (mm), rotate (degrees about z through center, default the entities\' center) and / or scale entities (ids).',
-            kind: :write,
+            kind: :write, preview: true,
             props: { 'ids' => R.ids, 'move' => R.point('Move by'), 'rotate' => R.num('Degrees about z'),
                      'center' => R.point('Rotation / scale center'), 'scale' => R.num('Uniform scale') },
             required: ['ids']) do |args, ctx|
@@ -462,7 +462,7 @@ module T3Lab
       end
 
       R.add('copy_entities', 'Copy entities', 'Copy groups / components (ids) count times, each offset by offset mm from the last.',
-            kind: :write, action: 'create',
+            kind: :write, preview: true, action: 'create',
             props: { 'ids' => R.ids, 'offset' => R.point('Offset per copy'), 'count' => R.int('Copies (default 1)') },
             required: %w[ids offset]) do |args, ctx|
         m = model!
@@ -486,7 +486,7 @@ module T3Lab
         { 'created' => made.map(&:persistent_id) }
       end
 
-      R.add('delete_entities', 'Delete entities', 'Erase entities (ids). One undo step.', kind: :write, action: 'delete', destructive: true,
+      R.add('delete_entities', 'Delete entities', 'Erase entities (ids). One undo step.', kind: :write, preview: true, action: 'delete', destructive: true,
             props: { 'ids' => R.ids }, required: ['ids']) do |args, ctx|
         m = model!
         ents = find_all!(m, args['ids'])
@@ -496,7 +496,7 @@ module T3Lab
         { 'deleted' => n }
       end
 
-      R.add('set_properties', 'Set properties', 'Set name, tag, material, hidden or locked on entities (ids).', kind: :write,
+      R.add('set_properties', 'Set properties', 'Set name, tag, material, hidden or locked on entities (ids).', kind: :write, preview: true,
             props: { 'ids' => R.ids, 'name' => R.str('Name (groups / components)'), 'tag' => R.str('Tag (created if missing)'),
                      'material' => R.str('Material ("" removes it)'), 'hidden' => R.bool('Hidden'), 'locked' => R.bool('Locked') },
             required: ['ids']) do |args, ctx|
@@ -515,7 +515,7 @@ module T3Lab
         { 'changed' => ents.length }
       end
 
-      R.add('create_tag', 'Create tag', 'Add a tag (layer) or change its colour / visibility.', kind: :write, action: 'create',
+      R.add('create_tag', 'Create tag', 'Add a tag (layer) or change its colour / visibility.', kind: :write, preview: true, action: 'create',
             props: { 'name' => R.str('Tag name'), 'color' => R.str('#RRGGBB'), 'visible' => R.bool('Visible') }, required: ['name']) do |args, _ctx|
         m = model!
         l = tag!(m, args['name'])
@@ -525,7 +525,7 @@ module T3Lab
       end
 
       R.add('create_material', 'Create material', 'Add a material (or change one): colour #RRGGBB, alpha 0-1, texture image path.',
-            kind: :write, action: 'create',
+            kind: :write, preview: true, action: 'create',
             props: { 'name' => R.str('Name'), 'color' => R.str('#RRGGBB'), 'alpha' => R.num('0 to 1'),
                      'texture' => R.str('Image file'), 'texture_size' => R.num('Texture width in mm') },
             required: ['name']) do |args, ctx|
@@ -543,7 +543,7 @@ module T3Lab
       end
 
       R.add('set_attribute', 'Set attribute', 'Write an attribute (dictionary / key / value) on entities (ids); value null deletes the key.',
-            kind: :write,
+            kind: :write, preview: true,
             props: { 'ids' => R.ids, 'dictionary' => R.str('Dictionary'), 'key' => R.str('Key'),
                      'value' => { 'description' => 'Text, number, true/false or null' } },
             required: %w[ids dictionary key]) do |args, ctx|
@@ -573,7 +573,7 @@ module T3Lab
         { 'scene' => page.name, 'scenes' => m.pages.length }
       end
 
-      R.add('purge_unused', 'Purge unused', 'Remove unused components, materials, tags and styles. One undo step.', kind: :write,
+      R.add('purge_unused', 'Purge unused', 'Remove unused components, materials, tags and styles. One undo step.', kind: :write, preview: true,
             action: 'delete', destructive: true,
             props: { 'what' => { 'type' => 'array', 'items' => { 'type' => 'string', 'enum' => %w[components materials tags styles] },
                                  'description' => 'Default: all four' } }) do |args, ctx|

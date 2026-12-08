@@ -1,7 +1,7 @@
 # Writes bridge/tools_snapshot.json (the list the bridge serves while SketchUp is closed) from the Ruby registry.
 #   ruby scripts/gen_tools_snapshot.rb [--check]
 require_relative '../tests/fake_sketchup'
-TEST_ONLY = %w[fail update_entities slow].freeze
+TEST_ONLY = %w[fail update_entities slow make_group].freeze
 path = File.expand_path('../bridge/tools_snapshot.json', __dir__)
 tools = T3Lab::SketchUpMCP::Registry.list.reject { |t| TEST_ONLY.include?(t['name']) }
 text = JSON.pretty_generate('tools' => tools) + "\n"

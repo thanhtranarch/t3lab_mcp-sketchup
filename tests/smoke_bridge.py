@@ -5,11 +5,16 @@
 1. SketchUp down: initialize / ping work, tools/list falls back to the snapshot, a call returns sketchup_not_running.
 2. Server up: live tools/list, get_status, an error result, the activity log, the fair queue (a call that cannot start
    in time comes back sketchup_busy), --tier=read hides and refuses changes, the command line, the Agent Bar --dump.
+3. Wire protocol 1 and review before apply: the bridge sends the extension's auth token; dry_run -> preview_token through
+   the bridge; and the bridge guard: an extension without the "dry_run" capability (a fake 1.0.0 on port 49922) never
+   receives dry_run / preview_token.
 Ports 49920-49922 and a temporary APPDATA.
 """
 
 import json
 import os
+import socket
+import socketserver
 import shutil
 import subprocess
 import sys
@@ -68,6 +73,38 @@ class Client:
 
 def text(result):
     return result["content"][0]["text"]
+
+
+class OldExtension(socketserver.ThreadingTCPServer):
+    """T3Lab MCP extension 1.0.0 on the wire: no auth, no capabilities, and it would run dry_run=true as a plain call."""
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def __init__(self, port):
+        self.calls = []
+        server = self
+
+        class Handler(socketserver.StreamRequestHandler):
+            def handle(self):
+                for line in self.rfile:
+                    req = json.loads(line)
+                    if req["method"] == "health":
+                        result = {"app": "T3LabSketchUp", "version": "1.0.0", "pid": 1, "port": port, "sketchup": "26.0.0"}
+                    elif req["method"] == "tools/call":
+                        server.calls.append(req["params"])
+                        result = {"content": [{"type": "text", "text": json.dumps({"ran": req["params"]["arguments"]})}]}
+                    else:
+                        result = {"tools": []}
+                    self.wfile.write((json.dumps({"id": req["id"], "result": result}) + "\n").encode())
+                    self.wfile.flush()
+
+        socketserver.ThreadingTCPServer.__init__(self, ("127.0.0.1", port), Handler)
+
+
+def raw(port, message):
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+        sock.sendall((json.dumps(message) + "\n").encode())
+        return json.loads(sock.makefile("rb").readline())
 
 
 def main():
@@ -149,6 +186,58 @@ def main():
         check("Agent Bar: the exported file in FILES, background", any(f["name"] == "house.dae" and f["background"] for f in view["files"]), view["files"])
         status = subprocess.run([sys.executable, "-I", BRIDGE, "status"], env=env, capture_output=True, text=True)
         check("CLI status: exit 0 with SketchUp up", status.returncode == 0 and json.loads(status.stdout)["sketchup_running"], status.stdout)
+
+        # wire protocol 1: the extension wrote its token; without it nothing but who-we-are
+        token = open(os.path.join(appdata, "T3LabSketchUp", "auth_token"), encoding="utf-8").read().strip()
+        check("auth: the extension wrote a 64-hex token", len(token) == 64 and all(ch in "0123456789abcdef" for ch in token), token)
+        h = raw(PORT, {"id": 1, "method": "health"})["result"]
+        check("auth: health without the token says only who it is", h.get("authorized") is False and h.get("protocol") == 1
+              and "capabilities" not in h, h)
+        e = raw(PORT, {"id": 2, "method": "tools/call", "params": {"name": "get_status", "arguments": {}}})
+        check("auth: a call without the token is refused", (e.get("error") or {}).get("error_code") == "unauthorized", e)
+        h = raw(PORT, {"id": 3, "method": "health", "auth": token})["result"]
+        check("auth: health with the token lists dry_run", h.get("authorized") is True and h.get("capabilities") == ["dry_run"], h)
+
+        # review before apply through the bridge
+        c = Client(env)
+        r = c.init()
+        check("initialize advertises review before apply",
+              r["result"]["capabilities"]["experimental"]["t3lab/reviewBeforeApply"]["apply_argument"] == "preview_token", r["result"]["capabilities"])
+        tools = {t["name"]: t for t in c.request("tools/list")["result"]["tools"]}
+        check("tools/list: set_properties lists dry_run and preview_token",
+              {"dry_run", "preview_token"} <= set(tools["set_properties"]["inputSchema"]["properties"]), tools["set_properties"])
+        pv = json.loads(text(c.call("set_properties", {"ids": [101], "material": "Glass", "dry_run": True})))
+        check("bridge: dry run answers changes and a token", pv.get("dry_run") is True and pv.get("can_apply") is True
+              and pv["preview_token"].startswith("pv1:") and any(x["field"] == "material" for x in pv["changes"]), pv)
+        ap = c.call("set_properties", {"ids": [101], "material": "Glass", "preview_token": pv["preview_token"]})
+        body = json.loads(text(ap))
+        check("bridge: apply with the token", not ap.get("isError") and body.get("applied_preview") is True
+              and body["verify"]["outcome"] == "verified", body)
+        again = json.loads(text(c.call("set_properties", {"ids": [101], "material": "Glass", "preview_token": pv["preview_token"]})))
+        check("bridge: a used token is stale_preview", again.get("error_code") == "stale_preview" and again.get("nothing_ran") is True, again)
+        un = json.loads(text(c.call("update_entities", {"x": 1, "dry_run": True})))
+        check("extension: dry_run on a tool without preview is dry_run_unsupported", un.get("error_code") == "dry_run_unsupported", un)
+
+        # the bridge guard: an extension that does not list dry_run never gets it
+        old = OldExtension(49922)
+        threading.Thread(target=old.serve_forever, daemon=True).start()
+        try:
+            res = c.call("set_properties", {"ids": [101], "hidden": True, "dry_run": True, "sketchup_port": 49922})
+            body = json.loads(text(res))
+            check("guard: dry_run to an old extension is refused by the bridge", res.get("isError") and body.get("error_code") == "dry_run_unsupported"
+                  and body.get("nothing_ran") is True, body)
+            res = c.call("set_properties", {"ids": [101], "hidden": True, "preview_token": "pv1:" + "a" * 64, "sketchup_port": 49922})
+            check("guard: preview_token too", json.loads(text(res)).get("error_code") == "dry_run_unsupported", res)
+            check("guard: the old extension received no call", old.calls == [], old.calls)
+            res = c.call("set_properties", {"ids": [101], "hidden": True, "dry_run": False, "sketchup_port": 49922})
+            check("guard: dry_run=false still runs there, without the key", len(old.calls) == 1 and "dry_run" not in old.calls[0]["arguments"]
+                  and not res.get("isError"), old.calls)
+            res = c.call("set_properties", {"ids": [101], "hidden": True, "sketchup_port": 49922})
+            check("guard: a call without the switches is not checked", len(old.calls) == 2, old.calls)
+        finally:
+            old.shutdown()
+            old.server_close()
+        c.close()
     finally:
         fake.kill()
     print("ALL PASS" if not failed else "{} FAILED".format(len(failed)))

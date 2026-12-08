@@ -349,6 +349,14 @@
           "material": {
             "type": "string",
             "description": "Material name"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -400,6 +408,14 @@
           "material": {
             "type": "string",
             "description": "Material"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -433,6 +449,14 @@
           "closed": {
             "type": "boolean",
             "description": "Close the loop"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -460,6 +484,14 @@
           "distance": {
             "type": "number",
             "description": "mm"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -499,6 +531,14 @@
           "component": {
             "type": "string",
             "description": "Make a component with this definition name instead of a group"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -549,6 +589,14 @@
           "name": {
             "type": "string",
             "description": "Instance name"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         }
       },
@@ -583,6 +631,14 @@
               "type": "number"
             },
             "description": "Leader vector [x, y, z] in mm"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -632,6 +688,14 @@
           "scale": {
             "type": "number",
             "description": "Uniform scale"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -669,6 +733,14 @@
           "count": {
             "type": "integer",
             "description": "Copies (default 1)"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -696,6 +768,14 @@
               "type": "integer"
             },
             "description": "Entity persistent ids (from query_entities / get_selection)"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -742,6 +822,14 @@
           "locked": {
             "type": "boolean",
             "description": "Locked"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -773,6 +861,14 @@
           "visible": {
             "type": "boolean",
             "description": "Visible"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -812,6 +908,14 @@
           "texture_size": {
             "type": "number",
             "description": "Texture width in mm"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -849,6 +953,14 @@
           },
           "value": {
             "description": "Text, number, true/false or null"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -910,6 +1022,14 @@
               ]
             },
             "description": "Default: all four"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         }
       },
@@ -1150,6 +1270,14 @@
           "delete_entities": {
             "type": "boolean",
             "description": "delete: erase the entities on them too"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -1197,6 +1325,14 @@
               "type": "string"
             },
             "description": "delete: materials"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [
@@ -1338,6 +1474,14 @@
               "type": "object"
             },
             "description": "set_text: [{id, text}]"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview only: run the change, undo it (nothing stays in the model or the Undo list) and return changes [{id, category, name, field, before, after}], warnings, errors, can_apply and a preview_token"
+          },
+          "preview_token": {
+            "type": "string",
+            "description": "Apply exactly what a dry run previewed: the preview_token it returned, with the same arguments. Refused (stale_preview, nothing changed) when the model changed since the preview"
           }
         },
         "required": [

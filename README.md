@@ -42,6 +42,7 @@ test chạy server thật trên API SketchUp giả lập (`tests/fake_sketchup.r
 | Extension (Ruby) | `src/t3lab_sketchup_mcp.rb`, `src/t3lab_sketchup_mcp/` | TCP 127.0.0.1:**48920–48928**, một JSON mỗi dòng (cùng giao thức Revit / CAD MCP). SketchUp chạy Ruby trên một luồng và bỏ đói thread Ruby khi rảnh, nên không có thread: một `UI.start_timer` 50 ms bơm socket non-blocking. |
 | Hàng đợi công bằng | `conductor.rb` | Cùng luật `Conductor.cs`: lane person trước task / auto, round robin theo agent, quá `queue_wait_s` → `sketchup_busy` (`nothing_ran`). Deadline tính từ `sent_at` của bridge (SketchUp chỉ đọc request khi tool đang chạy xong). |
 | Tools | `tools.rb`, `registry.rb` | Thêm tool: `Registry.add(...)` rồi `ruby scripts/gen_tools_snapshot.rb`. |
+| Xem trước rồi mới áp dụng | `preview.rb`, `wire_auth.rb` | `dry_run: true` chạy tool trong một operation rồi `abort_operation` (không còn gì trong model hay Undo), trả về danh sách thay đổi + `preview_token`; gọi lại với `preview_token` thì áp dụng đúng thay đổi đó, một lần, một bước Undo. Giao thức wire 1: token `%APPDATA%\T3LabSketchUp\auth_token`. Chi tiết: `docs/review-before-apply.md`. |
 | Agent Cursors | `agent_cursors.rb`, `agent_bar.rb`, `ui/agent_bar.html`, `t3style.rb` | Màu, chữ, trạng thái giống `T3Style.cs`. |
 | Bridge MCP stdio | `bridge/t3lab_sketchup_bridge.py` | Cùng khung bridge CAD: `--tier`, `--deny`, `--agent`, `--lane`, `--queue-wait`, `--audit`, CLI (`status`, `tools`, `help`, `call`, `cursors`, `bar`, `connect`, `verify`). |
 | Agent Bar chung | `bridge/t3lab_agent_bar.py` | Cùng file trong 4 repo T3Lab MCP. |
@@ -83,6 +84,7 @@ Server `t3lab-sketchup-mcp`, cổng 48920–48928, `%APPDATA%\T3LabSketchUp`, bi
 
 ```bash
 ruby tests/test_conductor.rb
+ruby tests/test_preview.rb
 ruby scripts/gen_tools_snapshot.rb --check
 python -I tests/smoke_bridge.py
 python -I tests/test_register.py

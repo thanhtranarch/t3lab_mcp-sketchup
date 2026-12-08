@@ -2,8 +2,10 @@ require 'json'
 require 'socket'
 
 # TCP 127.0.0.1:48920-48928, one JSON object per line each way (the same wire as T3Lab Revit / CAD MCP):
-#   {"id": 1, "method": "health" | "tools/list" | "tools/call", "params": {...}}
+#   {"id": 1, "method": "health" | "tools/list" | "tools/call", "params": {...}, "auth": "<token>"}
 #   {"id": 1, "result": {...}} or {"id": 1, "error": {"code", "message"}}
+# Wire protocol 1 (wire_auth.rb): "auth" is the token of %APPDATA%/T3LabSketchUp/auth_token; without it health says only
+# who we are and every other method is refused (error_code unauthorized), so another program on this PC cannot run tools.
 # SketchUp runs Ruby on its UI thread and starves Ruby threads while idle, so there are none: a UI timer pumps
 # non-blocking sockets (accept, read, run the next call in the Conductor's order). Every tool runs on that thread.
 module T3Lab
@@ -49,6 +51,7 @@ module T3Lab
         end
         raise "No free port in #{self.class.port_range} (9 SketchUp windows with T3Lab MCP?)" unless @server
 
+        WireAuth.token   # the token file exists before anyone connects
         @timer = @host.every(PUMP_S) { pump }
         Log.info("listening on 127.0.0.1:#{@port}")
         @port
@@ -144,6 +147,18 @@ module T3Lab
         req = JSON.parse(line.force_encoding('UTF-8'))
         id = req['id']
         params = req['params'] || {}
+        unless WireAuth.authorized?(req['auth'])
+          if req['method'] == 'health'
+            send_line(c, 'id' => id, 'result' => {
+                        'app' => 'T3LabSketchUp', 'version' => VERSION, 'pid' => Process.pid, 'port' => @port,
+                        'protocol' => WireAuth::PROTOCOL, 'auth_required' => true, 'authorized' => false
+                      })
+          else
+            send_line(c, 'id' => id, 'error' => { 'code' => WireAuth::UNAUTHORIZED, 'error_code' => 'unauthorized',
+                                                  'message' => 'Missing or wrong auth token (%APPDATA%\\T3LabSketchUp\\auth_token). Nothing was run.' })
+          end
+          return
+        end
         case req['method']
         when 'health' then send_line(c, 'id' => id, 'result' => health)
         when 'tools/list' then send_line(c, 'id' => id, 'result' => { 'tools' => Registry.list })
@@ -160,7 +175,11 @@ module T3Lab
           'app' => 'T3LabSketchUp', 'version' => VERSION, 'pid' => Process.pid, 'port' => @port,
           'sketchup' => @host.version, 'active_document' => model ? Tools.model_name(model) : nil,
           'calls' => @calls, 'queue' => { 'busy' => @conductor.busy?, 'waiting' => @conductor.waiting },
-          'agent_cursors' => AgentCursors.enabled
+          'agent_cursors' => AgentCursors.enabled,
+          'protocol' => WireAuth::PROTOCOL, 'auth_required' => true, 'authorized' => true,
+          # optional features: "dry_run" = review before apply on the tools listed here (docs/review-before-apply.md)
+          'capabilities' => [Preview::CAPABILITY],
+          'preview' => { 'token_ttl_s' => Preview.tokens.ttl.to_i, 'tools' => Registry.preview_tools }
         }
       end
 
@@ -205,14 +224,23 @@ module T3Lab
           AgentCursors.end_step(step, false, 'Unknown tool')
           return Tools.text_result("Unknown tool #{name}. tools/list shows them.", true)
         end
-        if tool.kind == :write && AgentCursors.paused && name != AgentCursors::CONTROL_TOOL
+        unsupported = preview_unsupported(tool, args)
+        if unsupported
+          AgentCursors.end_step(step, false, 'dry_run_unsupported', refused: true)
+          return unsupported
+        end
+        dry_run, token = tool.preview ? Preview.take_switches(args) : [false, nil]
+        # a preview changes nothing, so it is allowed while the user paused AI changes
+        if tool.kind == :write && !dry_run && AgentCursors.paused && name != AgentCursors::CONTROL_TOOL
           AgentCursors.end_step(step, false, 'Paused by the user', refused: true)
           return Tools.json_result({ 'error_code' => 'paused_by_user', 'message' => AgentCursors::PAUSED_MESSAGE,
                                      'retryable' => true, 'nothing_ran' => true,
                                      'hint' => 'Read-only tools still work. Ask the user to press Resume on the Agent Cursors bar.' }, true)
         end
-        ctx = Context.new(step, @host)
         model = @host.model
+        return run_preview(tool, args, step, model, dry_run, token) if (dry_run || token) && model
+
+        ctx = Context.new(step, @host)
         operation = tool.kind == :write && model && !tool.name.start_with?('t3lab_') && tool.name != AgentCursors::CONTROL_TOOL
         model.start_operation("T3Lab: #{tool.title}", true) if operation
         begin
@@ -229,30 +257,73 @@ module T3Lab
         out.is_a?(Array) ? { 'content' => out } : Tools.json_result(out)
       end
 
+      # dry_run or preview_token on a write tool without review before apply: refused before anything runs, so a client
+      # that meant "preview" never changes the model by mistake.
+      def preview_unsupported(tool, args)
+        return nil if tool.preview || tool.kind == :read || !Preview.asked?(args)
+
+        which = args[Preview::TOKEN].to_s.empty? ? 'dry_run' : 'preview_token'
+        Tools.json_result({ 'error_code' => 'dry_run_unsupported', 'retryable' => false, 'nothing_ran' => true,
+                            'message' => "#{tool.name} has no review before apply (#{which} is not one of its arguments). Nothing was run.",
+                            'hint' => 'Call it without dry_run / preview_token after the user agreed to the change.' }, true)
+      end
+
+      def run_preview(tool, args, step, model, dry_run, token)
+        ctx = Context.new(step, @host, preview: dry_run)
+        step.caption = "#{step.caption} · preview" if dry_run && step.respond_to?(:caption=)
+        body = dry_run ? Preview.dry_run(model, tool, args, ctx) : Preview.apply(model, tool, args, token, ctx)
+        AgentCursors.end_step(step, true, nil, ctx: dry_run ? nil : ctx)
+        Tools.json_result(body)
+      rescue Preview::Stale => e
+        AgentCursors.end_step(step, false, "stale preview: #{e.reason}", refused: true)
+        Tools.json_result({ 'error_code' => 'stale_preview', 'reason' => e.reason, 'message' => e.message,
+                            'retryable' => true, 'nothing_ran' => true,
+                            'hint' => 'Call the tool again with dry_run=true, show the new changes, then apply with the new preview_token.' }, true)
+      rescue StandardError => e
+        msg = e.is_a?(ToolError) ? e.message : "#{e.class}: #{e.message}"
+        Log.error("#{tool.name}: #{msg}") unless e.is_a?(ToolError)
+        AgentCursors.end_step(step, false, msg, ctx: ctx)
+        Tools.text_result(msg, true)
+      end
+
       def now
         Process.clock_gettime(Process::CLOCK_MONOTONIC)
       end
     end
 
     # What a running tool reports for the Agent Cursors bar: entities it created / changed / deleted, files it used.
+    # A preview's context keeps its ids to itself: what a dry run made is undone, so the bar never shows it.
     class Context
-      attr_reader :step, :host
+      attr_reader :step, :host, :created_ids, :modified_ids
 
-      def initialize(step, host)
+      def initialize(step, host, preview: false)
         @step = step
         @host = host
+        @preview = preview
+        @created_ids = []
+        @modified_ids = []
       end
 
       def created(ents)
-        Array(ents).each { |e| @step.created << e.persistent_id if e.respond_to?(:persistent_id) }
+        Array(ents).each do |e|
+          next unless e.respond_to?(:persistent_id)
+
+          @created_ids << e.persistent_id
+          @step.created << e.persistent_id unless @preview
+        end
       end
 
       def modified(ents)
-        Array(ents).each { |e| @step.modified << e.persistent_id if e.respond_to?(:persistent_id) }
+        Array(ents).each do |e|
+          next unless e.respond_to?(:persistent_id)
+
+          @modified_ids << e.persistent_id
+          @step.modified << e.persistent_id unless @preview
+        end
       end
 
       def deleted(count)
-        @step.deleted += count
+        @step.deleted += count unless @preview
       end
 
       # A file the call read or wrote; background = not the model open in the window.

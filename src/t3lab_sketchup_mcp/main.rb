@@ -4,6 +4,8 @@ require_relative 't3style'
 require_relative 'registry'
 require_relative 'conductor'
 require_relative 'server'
+require_relative 'wire_auth'
+require_relative 'preview'
 require_relative 'agent_cursors'
 require_relative 'agent_bar'
 require_relative 'tools'
@@ -36,15 +38,45 @@ module T3Lab
       end
     end
 
-    # The overlay is per model: add it to each model SketchUp opens.
+    # The overlay is per model: add it to each model SketchUp opens. A model opened or created again ends its previews.
     class ModelWatch < Sketchup::AppObserver
       def onNewModel(model)
         SketchUpMCP.add_overlay(model)
+        SketchUpMCP.watch_changes(model, true)
       end
 
       def onOpenModel(model)
         SketchUpMCP.add_overlay(model)
+        SketchUpMCP.watch_changes(model, true)
       end
+    end
+
+    # Review before apply: every commit, undo and redo in a model (by the person, another extension or an AI call) makes
+    # the previews of that model stale. [ASSUMPTION - NEEDS VERIFICATION in SketchUp: these ModelObserver callbacks fire
+    # for every operation, undo and redo, synchronously; https://ruby.sketchup.com/Sketchup/ModelObserver.html.
+    # The preview's fingerprint of the touched entities (preview.rb) is checked at apply as well, in case one does not.]
+    class ModelChanges < Sketchup::ModelObserver
+      def onTransactionCommit(model)
+        Preview.model_changed(model)
+      end
+
+      def onTransactionUndo(model)
+        Preview.model_changed(model)
+      end
+
+      def onTransactionRedo(model)
+        Preview.model_changed(model)
+      end
+    end
+
+    def self.watch_changes(model, reopened = false)
+      return unless model
+
+      Preview.model_opened(model) if reopened
+      @changes ||= ModelChanges.new
+      model.add_observer(@changes)   # SketchUp ignores a second add of the same observer [ASSUMPTION]
+    rescue StandardError => e
+      Log.error("observer: #{e.message}")
     end
 
     def self.add_overlay(model)
@@ -113,6 +145,7 @@ module T3Lab
       AgentCursors.load
       Sketchup.add_observer(ModelWatch.new)
       add_overlay(Sketchup.active_model) if Sketchup.active_model
+      watch_changes(Sketchup.active_model)
       start
 
       menu = UI.menu('Extensions').add_submenu('T3Lab MCP')

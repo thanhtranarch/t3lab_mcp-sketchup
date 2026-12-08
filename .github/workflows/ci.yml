@@ -22,6 +22,8 @@ jobs:
         run: for f in src/*.rb src/t3lab_sketchup_mcp/*.rb tests/*.rb scripts/*.rb; do ruby -wc "$f" > /dev/null; done
       - name: Conductor + Agent Cursors
         run: ruby tests/test_conductor.rb
+      - name: Review before apply + wire protocol 1
+        run: ruby tests/test_preview.rb
       - name: Tools snapshot up to date
         run: ruby scripts/gen_tools_snapshot.rb --check
       - name: Bridge smoke (real server on a fake SketchUp API)

@@ -8,13 +8,20 @@ module T3Lab
     class ToolError < StandardError; end
 
     module Registry
-      Tool = Struct.new(:name, :title, :description, :props, :required, :kind, :action, :handler, :destructive)
+      Tool = Struct.new(:name, :title, :description, :props, :required, :kind, :action, :handler, :destructive, :preview)
       TOOLS = {}
 
       # kind: :read or :write. action: read create modify delete file view code.
-      def self.add(name, title, description, kind: :read, action: nil, props: {}, required: [], destructive: false, &handler)
+      # preview: review before apply (preview.rb): the tool takes dry_run and preview_token. Only a write whose whole
+      # change is undone by abort_operation, that starts no operation of its own and writes no file.
+      def self.add(name, title, description, kind: :read, action: nil, props: {}, required: [], destructive: false, preview: false, &handler)
         action ||= kind == :read ? 'read' : 'modify'
-        TOOLS[name] = Tool.new(name, title, description, props, required, kind, action, handler, destructive)
+        TOOLS[name] = Tool.new(name, title, description, props, required, kind, action, handler, destructive, preview && kind == :write)
+      end
+
+      # The tools with review before apply (health lists them).
+      def self.preview_tools
+        TOOLS.values.select(&:preview).map(&:name)
       end
 
       def self.get(name)
@@ -23,7 +30,11 @@ module T3Lab
 
       def self.list
         TOOLS.values.map do |t|
-          schema = { 'type' => 'object', 'properties' => t.props }
+          props = t.props
+          if t.preview
+            props = props.merge('dry_run' => bool(Preview::DRY_RUN_DESCRIPTION), 'preview_token' => str(Preview::TOKEN_DESCRIPTION))
+          end
+          schema = { 'type' => 'object', 'properties' => props }
           schema['required'] = t.required unless t.required.empty?
           {
             'name' => t.name, 'title' => t.title, 'description' => t.description, 'inputSchema' => schema,
