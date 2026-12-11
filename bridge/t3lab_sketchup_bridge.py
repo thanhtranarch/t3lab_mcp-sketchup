@@ -38,7 +38,7 @@ one app are two agents on the Agent Cursors bar.
 
 Options (flag or environment variable), for the MCP client config:
     --agent=<name>    T3LABSKETCHUP_AGENT         name on the Agent Cursors bar (default: the app's clientInfo)
-    --tier=<tier>     T3LABSKETCHUP_TIER     read | trusted | experimental (default; eval_ruby)
+    --tier=<tier>     T3LABSKETCHUP_TIER     read | trusted (default) | experimental (+ eval_ruby)
     --deny=a,b        T3LABSKETCHUP_DENY          tools this client may not call
     --lane=<lane>     T3LABSKETCHUP_LANE          person (default) | task | auto: queue order, never permissions
     --queue-wait=<s>  T3LABSKETCHUP_QUEUE_WAIT_S  longest wait for a turn in SketchUp (default 45, under clients' ~60 s)
@@ -189,7 +189,7 @@ OPTIONS_STAMP = [object()]                  # settings.json as last read
 def load_options():
     """Tier, blocked tools, audit and queue wait: at start, and again after MCP Settings saved new ones."""
     global TIER, DENY, AUDIT, QUEUE_WAIT_S
-    tier = (option("tier", "T3LABSKETCHUP_TIER") or "experimental").strip().lower()
+    tier = (option("tier", "T3LABSKETCHUP_TIER") or "trusted").strip().lower()
     if tier not in TIERS:
         log("unknown --tier={!r}: using read".format(tier))
         tier = "read"

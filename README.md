@@ -188,7 +188,7 @@ Add these to the `args` of `t3lab-sketchup-mcp` in an AI app's config, or set th
 
 | Option | Variable | What it does |
 |---|---|---|
-| `--tier=read` · `trusted` · `experimental` | `T3LABSKETCHUP_TIER` | `read`: read tools only · `trusted`: also tools that change the model or write files · `experimental` (default): also `eval_ruby`. A tool above the tier is hidden and refused (`tier_denied`) before it reaches SketchUp |
+| `--tier=read` · `trusted` · `experimental` | `T3LABSKETCHUP_TIER` | `read`: read tools only · `trusted` (default): also tools that change the model or write files · `experimental`: also `eval_ruby`. A tool above the tier is hidden and refused (`tier_denied`) before it reaches SketchUp |
 | `--deny=a,b` | `T3LABSKETCHUP_DENY` | Turn some tools off for this AI app (`tool_denied`) |
 | `--agent=<name>` | `T3LABSKETCHUP_AGENT` | Name shown on Agent Cursors and the Agent Bar (default: the AI app's name) |
 | `--lane=person` · `task` · `auto` | `T3LABSKETCHUP_LANE` | Queue order (autonomous bots: `auto`). Order only, no rights |

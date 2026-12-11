@@ -131,7 +131,7 @@ def main():
         c = Client(env)
         c.init("claude-ai")
         names = [t["name"] for t in c.request("tools/list")["result"]["tools"]]
-        check("live tools/list from the Ruby server", "get_status" in names and "eval_ruby" in names and "list_sketchup_instances" in names, names)
+        check("live tools/list from the Ruby server, default tier trusted: create_box listed, eval_ruby hidden", "get_status" in names and "create_box" in names and "eval_ruby" not in names and "list_sketchup_instances" in names, names)
         st = json.loads(text(c.call("get_status")))
         check("get_status runs on the fake model", st.get("model") == "House.skp" and st.get("sketchup") == "26.0.0", st)
         res = c.call("fail")
