@@ -19,7 +19,7 @@ AI app ──stdio MCP──> bridge.py (%APPDATA%\T3LabSketchUp) ──TCP 127.
 | Units | mm, m², m³, degrees; entities by persistent id |
 | Tools | 42 (40 in SketchUp, 2 in the bridge) |
 
-Part of the T3Lab MCP family. All five share one bridge design, MCP Settings, the T3Lab Agent Bar and version 1.0.0:
+Part of the T3Lab MCP family. All five share one bridge design, MCP Settings, the T3Lab Agent Bar and version 1.1.0:
 
 | App | Repository | How it reaches the app |
 |---|---|---|
@@ -260,6 +260,7 @@ inside SketchUp. Supported: SketchUp 2021–2026 on Windows.
 
 | Version | Changes |
 |---|---|
+| 1.1.0 | Default tier `trusted`: `eval_ruby` now needs tier `experimental` (a tier already saved in MCP Settings is kept). Wire protocol 1 and review before apply (`dry_run` / `preview_token`). Release workflow: a push to `main` no longer replaces the files of a version that is already published (run the workflow by hand for that). |
 | 1.0.0 | First release, version 1.0.0 for every T3Lab MCP (Revit, CAD, SketchUp, Archicad, Tekla): Ruby extension with 40 tools, stdio bridge + CLI, fair queue (`sketchup_busy`), Agent Cursors (RECENT + FILES, scrolling), T3Lab Agent Bar, MCP Settings. |
 
 ## License

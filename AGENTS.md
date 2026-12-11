@@ -18,5 +18,5 @@ Rules:
   `paused_by_user`, `stale_preview`, `dry_run_unsupported`, `unauthorized` (extension); `tier_denied`, `tool_denied`, `sketchup_not_running`, `timeout`, `bridge_error`, `dry_run_unsupported` (bridge guard: never sends `dry_run` / `preview_token`
   to a SketchUp whose live health does not list `dry_run`).
 - Shared across the T3Lab MCPs (change together): `T3Style` words / colours, the activity block in the bridge,
-  `bridge/t3lab_agent_bar.py`, `bridge/t3lab_mcp_settings.py` + `tests/test_settings.py`, `docs/agent-cursors-ui.md`, the version (1.0.0 for every T3Lab MCP).
+  `bridge/t3lab_agent_bar.py`, `bridge/t3lab_mcp_settings.py` + `tests/test_settings.py`, `docs/agent-cursors-ui.md`, the version (1.1.0 for every T3Lab MCP).
 - Nothing here is verified inside SketchUp by CI. Say "NEEDS VERIFICATION in SketchUp" for behaviour you could not run.
