@@ -59,3 +59,21 @@ jobs:
           else
             gh release create "$tag" dist/T3LabSketchUp.zip dist/T3LabSketchUp.rbz --target "$GITHUB_SHA" --title "T3LabSketchUp $version" --notes "SketchUp 2021-2026. Install T3LabSketchUp.rbz with Extension Manager, or let T3Lab MCP Control (Connect) install it."
           fi
+
+  python-on-windows-arm:
+    # Windows on ARM (Windows 11 ARM64): the bridge, MCP Settings, the Agent Bar and the client registration on a native
+    # ARM64 Python. The add-in or agent stays x64 like SketchUp (Windows runs both under emulation); no SketchUp here to load it.
+    # The bridge smoke needs Ruby (the fake SketchUp): it runs on ubuntu only.
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: arm64
+      - name: Python is ARM64
+        run: python -c "import platform, sys; print(sys.version, platform.machine()); sys.exit(platform.machine().upper() != 'ARM64')"
+      - name: Register MCP
+        run: python -I tests/test_register.py
+      - name: MCP Settings, theme, Agent Bar colours
+        run: python -I tests/test_settings.py
