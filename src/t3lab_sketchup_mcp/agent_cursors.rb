@@ -132,10 +132,8 @@ module T3Lab
           end
           name, color = T3Style.agent(base_name(key))
           same = @agents.values.count { |a| a.name.start_with?(name) }
-          if same > 0
-            name = "#{name} #{same + 1}"
-            color = T3Style.extra(name, same)
-          end
+          name = "#{name} #{same + 1}" if same > 0
+          color = T3Style.distinct(color, name, same + 1, @agents.values.map(&:color))
           @agents[key] = Agent.new(key, name, color, nil, [], 0, false, nil, Time.now, nil, 0, 0)
         end
 

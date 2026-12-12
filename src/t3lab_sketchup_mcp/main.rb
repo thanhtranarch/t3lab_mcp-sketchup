@@ -140,7 +140,36 @@ module T3Lab
       File.join(__dir__, 'icons', "#{name}.svg")
     end
 
+    # MCP Settings and the Agent Bar draw in the app's theme when theirs is auto: SketchUp on Windows has no dark theme, so
+    # light while SketchUp runs; the file goes when it quits (no app: Night). The Mac SketchUp follows macOS, which Ruby
+    # cannot read here: no file there, so Night unless the user picks Paper in MCP Settings.
+    def self.host_theme_file
+      File.join(ENV['APPDATA'] || Dir.home, 'T3LabSketchUp', 'host_theme')
+    end
+
+    def self.write_host_theme(on)
+      return unless Sketchup.platform == :platform_win
+
+      path = host_theme_file
+      if on
+        Dir.mkdir(File.dirname(path)) unless File.directory?(File.dirname(path))
+        File.write(path, 'light')
+      elsif File.exist?(path)
+        File.delete(path)
+      end
+    rescue StandardError => e
+      Log.error("host theme: #{e.message}")
+    end
+
+    class QuitWatch < Sketchup::AppObserver
+      def onQuit
+        SketchUpMCP.write_host_theme(false)
+      end
+    end
+
     unless file_loaded?(__FILE__)
+      write_host_theme(true)
+      Sketchup.add_observer(QuitWatch.new)
       AgentCursors.host = Host
       AgentCursors.load
       Sketchup.add_observer(ModelWatch.new)

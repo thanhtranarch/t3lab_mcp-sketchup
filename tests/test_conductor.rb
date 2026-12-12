@@ -45,8 +45,11 @@ check('background files are marked', v['files'].count { |f| f['background'] } ==
 check('the open model is not background', v['files'].any? { |f| f['name'] == 'House.skp' && !f['background'] })
 check('two apps are two agents with their colours', v['agents'].map { |a| a['name'] }.sort == %w[Claude Cursor])
 check('bar rows: 6 steps and 5 files show, the rest scroll', v['feed_shown'] == 6 && v['files_shown'] == 5)
-check('agent colour = T3Style.cs (Claude #D97757)', v['agents'].find { |a| a['name'] == 'Claude' }['color'] == '#D97757')
-check('StableHash = C# (spare colour for an unknown app)', T3Style.agent('foo-ai')[1] == T3Style::SPARE[T3Style.stable_hash('foo-ai') % 6])
+colors = v['agents'].to_h { |a| [a['name'], a['color']] }
+check('agent colour = T3Style.cs (an external app is orange #D2681A)', colors['Claude'] == T3Style::EXTERNAL)
+check('two agents at once never share a colour (Cursor gets a spare)', colors['Cursor'] != colors['Claude'] && T3Style::SPARE.include?(colors['Cursor']))
+check('T3Lab Harness is cyan, no name is grey', T3Style.agent('t3lab-harness') == ['T3Lab Harness', T3Style::HARNESS] && T3Style.agent('')[1] == T3Style::NEUTRAL)
+check('StableHash = C# (spare colour of an extra chat)', T3Style.extra('foo-ai', 2) == T3Style::SPARE[(T3Style.stable_hash('foo-ai') + 2) % 5])
 ac.clear
 check('Clear forgets steps and files', ac.feed.empty? && ac.files.empty?)
 puts $failed.zero? ? 'ALL PASS' : "#{$failed} FAILED"
