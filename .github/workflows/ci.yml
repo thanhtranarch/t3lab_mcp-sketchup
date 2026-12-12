@@ -41,7 +41,8 @@ jobs:
           name: T3LabSketchUp
           path: dist/
       - name: GitHub Release
-        # A push to main publishes; same version = assets replaced. T3Lab MCP Control downloads
+        # A push to main publishes a new version; a version already published is left as it is (Run workflow replaces its files).
+        # T3Lab MCP Control downloads
         # releases/latest/download/T3LabSketchUp.zip (t3lab-revit-api Services/addin_installer.py).
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:
@@ -50,7 +51,11 @@ jobs:
           version=$(python3 -c "import re;print(re.search(r'BRIDGE_VERSION = \"([^\"]+)\"', open(\"bridge/t3lab_sketchup_bridge.py\").read()).group(1))")
           tag="v$version"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/T3LabSketchUp.zip dist/T3LabSketchUp.rbz --clobber
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              gh release upload "$tag" dist/T3LabSketchUp.zip dist/T3LabSketchUp.rbz --clobber
+            else
+              echo "::warning::$tag is already published, so this push left it as it is. Raise the version to publish a new release, or use Run workflow to replace its files."
+            fi
           else
             gh release create "$tag" dist/T3LabSketchUp.zip dist/T3LabSketchUp.rbz --target "$GITHUB_SHA" --title "T3LabSketchUp $version" --notes "SketchUp 2021-2026. Install T3LabSketchUp.rbz with Extension Manager, or let T3Lab MCP Control (Connect) install it."
           fi
