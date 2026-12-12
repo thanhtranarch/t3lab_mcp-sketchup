@@ -59,6 +59,7 @@ Copy-Item "$root\bridge\t3lab_agent_bar.py" (Join-Path $data "t3lab_agent_bar.py
 Copy-Item "$root\bridge\t3lab_mcp_settings.py" (Join-Path $data "t3lab_mcp_settings.py") -Force   # bridge.py settings
 Set-Content -Path (Join-Path $data "python.txt") -Value $Python -Encoding UTF8   # Extensions > T3Lab MCP > MCP Settings runs it
 Copy-Item "$root\bridge\tools_snapshot.json" $data -Force
+Copy-Item "$root\bridge\t3lab-host.json" $data -Force   # host descriptor: T3Lab Harness reads it next to bridge.py
 Copy-Item "$root\scripts\register_mcp.py" $data -Force
 
 # ---------------------------------------------------------------- AI apps
