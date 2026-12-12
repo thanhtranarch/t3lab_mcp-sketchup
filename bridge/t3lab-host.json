@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "sketchup",
+  "app": "SketchUp",
+  "version": "1.0.0",
+  "transport": "wire",
+  "wire": {
+    "protocol": 1,
+    "healthApp": "T3LabSketchUp",
+    "hostVersionKey": "sketchup",
+    "documentKey": "active_document",
+    "portMin": 48920,
+    "portMax": 48928,
+    "tokenFile": "auth_token"
+  },
+  "dataDir": "T3LabSketchUp",
+  "mcp": {
+    "serverName": "t3lab-sketchup-mcp",
+    "agentEnv": "T3LABSKETCHUP_AGENT",
+    "laneEnv": "T3LABSKETCHUP_LANE",
+    "bridge": "bridge.py"
+  },
+  "documentArg": null,
+  "instanceArg": "sketchup_port",
+  "executeTools": [
+    "eval_ruby"
+  ]
+}
