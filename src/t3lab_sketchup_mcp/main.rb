@@ -137,8 +137,8 @@ module T3Lab
       File.exist?(windowed) ? windowed : exe
     end
 
-    # Option E of the owner's choice (2026-12-18; ink + cyan glass): 24 px for the large toolbar, 16 px (no blur) for the small
-    # one. The light set: SketchUp on Windows has no dark theme. [NEEDS VERIFICATION in SketchUp on a dark macOS toolbar]
+    # The owner's choice (2026-12-18, orange; ink + T3Lab orange gradient): 24 px for the large toolbar, 16 px (drawn on
+    # whole pixels) for the small one. The light set: SketchUp on Windows has no dark theme. [NEEDS VERIFICATION in SketchUp on a dark macOS toolbar]
     def self.icon(name, size)
       File.join(__dir__, 'icons', "mcp_#{name}-#{size}.png")
     end

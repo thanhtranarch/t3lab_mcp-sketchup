@@ -84,7 +84,7 @@ Any other MCP client: add this entry to its MCP config (**MCP Connection › Con
 ## In SketchUp
 
 The extension adds the **Extensions › T3Lab MCP** menu and a **T3Lab MCP** toolbar with the same three items, in this order
-(the same as the Revit and AutoCAD ribbons; icons ink + cyan glass). The MCP server starts with SketchUp.
+(the same as the Revit and AutoCAD ribbons; icons ink + T3Lab orange). The MCP server starts with SketchUp.
 
 | Menu item / toolbar | What it does |
 |---|---|
