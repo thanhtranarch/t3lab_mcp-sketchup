@@ -19,5 +19,5 @@ Rules:
   to a SketchUp whose live health does not list `dry_run`).
 - `bridge/t3lab-host.json` is the host descriptor T3Lab Harness reads (ports, health app, data folder, server name, `--agent` / `--lane` variables, execute tools). It ships in the release zip and next to `bridge.py`. Change it with the bridge constants it mirrors: `python -I tests/test_host_descriptor.py` (CI) checks they match. `tests/test_host_descriptor.py` is the same file in all five repos.
 - Shared across the T3Lab MCPs (change together): `T3Style` words / colours, the activity block in the bridge,
-  `bridge/t3lab_agent_bar.py`, `bridge/t3lab_mcp_settings.py` + `tests/test_settings.py`, `docs/agent-cursors-ui.md`, the cursor-on-model numbers and `T3Style.layout` (= `CursorLayout.cs`, `cursor_layout()`; `tests/cursor_layout_cases.json`, `tests/test_cursor_layout.rb` / `.py`, docs §8), the version (1.2.2 for every T3Lab MCP).
+  `bridge/t3lab_agent_bar.py`, `bridge/t3lab_mcp_settings.py` + `tests/test_settings.py`, `docs/agent-cursors-ui.md`, the cursor-on-model numbers and `T3Style.layout` (= `CursorLayout.cs`, `cursor_layout()`; `tests/cursor_layout_cases.json`, `tests/test_cursor_layout.rb` / `.py`, docs §8), the version (1.2.3 for every T3Lab MCP).
 - Nothing here is verified inside SketchUp by CI. Say "NEEDS VERIFICATION in SketchUp" for behaviour you could not run.
