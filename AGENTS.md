@@ -1,5 +1,8 @@
 # AGENTS.md — T3Lab SketchUp MCP
 
+**This repository moved to [t3lab_mcp](https://github.com/thanhtranarch/t3lab_mcp) (`hosts/sketchup`): change the code there, not here.** Only the last release
+(`.github/workflows/last-release.yml`) is kept here, for copies up to 1.2.4 that still ask this repository for updates.
+
 | Part | Path | Notes |
 |---|---|---|
 | Extension | `src/t3lab_sketchup_mcp.rb`, `src/t3lab_sketchup_mcp/` | Ruby 2.7+ (SketchUp 2021–2026). No Ruby threads: `UI.start_timer` pumps non-blocking sockets (`server.rb`). |
